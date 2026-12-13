@@ -73,11 +73,11 @@ public class DataManager {
     }
 
     public static PlayerData getUserData(UUID uuid) {
-        return playerData.getOrDefault(uuid, new PlayerData(false, false, false, Constants.DEFAULT_CLAIM_BLOCKS));
+        return playerData.getOrDefault(uuid, new PlayerData(false, false, false, Constants.DEFAULT_CLAIM_BLOCKS, 0));
     }
 
     public static PlayerData updateUserData(UUID uuid) {
-        return playerData.computeIfAbsent(uuid, ignored -> new PlayerData(false, false, false, Constants.DEFAULT_CLAIM_BLOCKS));
+        return playerData.computeIfAbsent(uuid, ignored -> new PlayerData(false, false, false, Constants.DEFAULT_CLAIM_BLOCKS, 0));
     }
 
     public static void load(MinecraftServer server) {

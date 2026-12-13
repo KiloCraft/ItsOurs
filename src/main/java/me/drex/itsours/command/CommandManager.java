@@ -34,6 +34,7 @@ public class CommandManager {
             PlayerFlagsCommand.INSTANCE,
             RemoveCommand.INSTANCE,
             RenameCommand.INSTANCE,
+            RentCommand.INSTANCE,
             GroupsCommand.INSTANCE,
             SetOwnerCommand.INSTANCE,
             ShowCommand.HIDE,

@@ -2,6 +2,7 @@ package me.drex.itsours;
 
 import eu.pb4.common.protection.api.CommonProtection;
 import me.drex.itsours.claim.flags.util.FlagBuilderUtil;
+import me.drex.itsours.claim.rent.RentManager;
 import me.drex.itsours.claim.util.ItsoursProtectionProvider;
 import me.drex.itsours.command.CommandManager;
 import me.drex.itsours.data.DataManager;
@@ -29,6 +30,7 @@ public class ItsOurs {
         CommandRegistrationCallback.EVENT.register(CommandManager.INSTANCE::register);
         ServerLifecycleEvents.SERVER_STARTED.register(DataManager::load);
         PlayerEventListener.registerPlayerListeners();
+        RentManager.register();
     }
 
     public static Identifier id(String placeholderId) {

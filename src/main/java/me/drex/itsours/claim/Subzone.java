@@ -6,6 +6,8 @@ import me.drex.itsours.claim.flags.Flag;
 import me.drex.itsours.claim.flags.holder.FlagData;
 import me.drex.itsours.claim.flags.visitor.FlagVisitor;
 import me.drex.itsours.claim.groups.ClaimGroupManager;
+import me.drex.itsours.claim.groups.Group;
+import me.drex.itsours.claim.rent.Rent;
 import me.drex.itsours.claim.util.ClaimMessages;
 import me.drex.itsours.util.ClaimBox;
 import net.minecraft.resources.ResourceKey;
@@ -26,17 +28,21 @@ public class Subzone extends AbstractClaim {
         FlagData.CODEC.fieldOf("flags").forGetter(AbstractClaim::getFlags),
         Codec.unboundedMap(UUIDUtil.STRING_CODEC, FlagData.CODEC).optionalFieldOf("player_flags", new HashMap<>()).forGetter(AbstractClaim::getPlayerFlags),
         ClaimGroupManager.CODEC.fieldOf("groups").forGetter(AbstractClaim::getGroupManager),
-        ClaimMessages.CODEC.fieldOf("messages").forGetter(AbstractClaim::getMessages)
-    ).apply(instance, (name, box, dimension, subzones, flags, playerFlags, groups, claimMessages) -> {
-        Subzone claim = new Subzone(name, box, dimension, subzones, flags, playerFlags, groups, claimMessages);
+        ClaimMessages.CODEC.fieldOf("messages").forGetter(AbstractClaim::getMessages),
+        Rent.CODEC.optionalFieldOf("rent").forGetter(subzone -> Optional.ofNullable(subzone.rent))
+    ).apply(instance, (name, box, dimension, subzones, flags, playerFlags, groups, claimMessages, rent) -> {
+        Subzone claim = new Subzone(name, box, dimension, subzones, flags, playerFlags, groups, claimMessages, rent.orElse(null));
         subzones.forEach(subzone -> subzone.setParent(claim));
         return claim;
     }));
 
     AbstractClaim parent;
+    @Nullable
+    private Rent rent;
 
-    private Subzone(String name, ClaimBox box, ResourceKey<Level> dimension, List<Subzone> subzones, FlagData flags, Map<UUID, FlagData> playerFlags, ClaimGroupManager groups, ClaimMessages messages) {
+    private Subzone(String name, ClaimBox box, ResourceKey<Level> dimension, List<Subzone> subzones, FlagData flags, Map<UUID, FlagData> playerFlags, ClaimGroupManager groups, ClaimMessages messages, @Nullable Rent rent) {
         super(name, box, dimension, new ArrayList<>(subzones), flags, new HashMap<>(playerFlags), groups, messages);
+        this.rent = rent;
     }
 
     public Subzone(String name, ClaimBox box, ServerLevel world, AbstractClaim parent) {
@@ -53,6 +59,15 @@ public class Subzone extends AbstractClaim {
     // This method should only be used by codecs
     protected void setParent(AbstractClaim parent) {
         this.parent = parent;
+    }
+
+    @Nullable
+    public Rent getRent() {
+        return rent;
+    }
+
+    public void setRent(@Nullable Rent rent) {
+        this.rent = rent;
     }
 
     @Override
@@ -88,6 +103,11 @@ public class Subzone extends AbstractClaim {
     public void visit(@Nullable UUID uuid, Flag flag, FlagVisitor visitor) {
         this.parent.visit(uuid, flag, visitor);
         super.visit(uuid, flag, visitor);
+        // Tenants and players they trusted are treated like trusted players
+        if (uuid != null && rent != null && rent.isMember(uuid)) {
+            Group trusted = getGroupManager().trusted;
+            trusted.flags().visit(this, flag, getGroupManager().context(ClaimGroupManager.TRUSTED, trusted), visitor);
+        }
     }
 
 }

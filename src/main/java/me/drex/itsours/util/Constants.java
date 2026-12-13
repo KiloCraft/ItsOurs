@@ -8,6 +8,7 @@ public class Constants {
 
     public static final long DEFAULT_CLAIM_BLOCKS = 500;
     public static final Item SELECT_ITEM = Items.GOLDEN_SHOVEL;
+    public static final Item RENT_ITEM = Items.DIAMOND;
 
     public static final int DEFAULT_CLAIM_COUNT = 3;
 

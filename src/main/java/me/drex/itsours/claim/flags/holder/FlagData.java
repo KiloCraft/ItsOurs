@@ -67,6 +67,7 @@ public class FlagData {
     }
 
     public Component toText() {
+        if (data.isEmpty()) return Component.literal("None");
         return PlaceholderUtil.list(data.entrySet(), flagEntry ->
                 Map.of("flag", Component.literal(flagEntry.getKey().asString()).withStyle(flagEntry.getValue() ? ChatFormatting.GREEN : ChatFormatting.RED)),
             "text.itsours.placeholders.flags");

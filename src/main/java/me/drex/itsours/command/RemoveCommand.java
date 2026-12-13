@@ -2,10 +2,12 @@ package me.drex.itsours.command;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import me.drex.itsours.ItsOurs;
 import me.drex.itsours.claim.AbstractClaim;
 import me.drex.itsours.claim.Claim;
 import me.drex.itsours.claim.list.ClaimList;
+import me.drex.itsours.claim.rent.RentManager;
 import me.drex.itsours.claim.Subzone;
 import me.drex.itsours.command.argument.ClaimArgument;
 import me.drex.itsours.data.DataManager;
@@ -21,6 +23,8 @@ import static net.minecraft.commands.Commands.literal;
 public class RemoveCommand extends AbstractCommand {
 
     public static final RemoveCommand INSTANCE = new RemoveCommand();
+
+    public static final DynamicCommandExceptionType RENTED = new DynamicCommandExceptionType(source -> localized("text.itsours.commands.remove.rented", (CommandSourceStack) source));
 
     private RemoveCommand() {
         super("remove");
@@ -63,6 +67,7 @@ public class RemoveCommand extends AbstractCommand {
 
     public int executeRemove(CommandSourceStack src, AbstractClaim claim) throws CommandSyntaxException {
         if (claim.getOwner().equals(src.getEntityOrException().getUUID()) || src.checkPermission(ItsOurs.id("remove"), PermissionLevel.GAMEMASTERS)) {
+            if (RentManager.hasActiveRent(claim) && !src.checkPermission(ItsOurs.id("rent/manage"), PermissionLevel.GAMEMASTERS)) throw RENTED.create(src);
             src.sendSuccess(() -> localized("text.itsours.commands.remove", claim.placeholders(src.getServer())), false);
             return 1;
         } else {
@@ -72,6 +77,7 @@ public class RemoveCommand extends AbstractCommand {
 
     public int executeRemoveConfirmed(CommandSourceStack src, AbstractClaim claim) throws CommandSyntaxException {
         if (claim.getOwner().equals(src.getEntityOrException().getUUID()) || src.checkPermission(ItsOurs.id("remove"), PermissionLevel.GAMEMASTERS)) {
+            if (RentManager.hasActiveRent(claim) && !src.checkPermission(ItsOurs.id("rent/manage"), PermissionLevel.GAMEMASTERS)) throw RENTED.create(src);
             removeClaim(src, claim);
             src.sendSuccess(() -> localized("text.itsours.commands.remove.success", claim.placeholders(src.getServer())), false);
             return 1;
