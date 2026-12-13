@@ -85,6 +85,7 @@
   "text.itsours.commands.rent.cancel.pending": "<yellow>'${claim_full_name}' will no longer be for rent once the current lease of ${rent_tenant_name} ends in ${rent_remaining}",
   "text.itsours.commands.rent.pay": "<green>Paid <gold>${total}</gold> for ${periods} period(s) of '${claim_full_name}'. Your lease ends in <aqua>${rent_remaining}",
   "text.itsours.commands.rent.leave": "<yellow>You are no longer renting '${claim_full_name}'",
+  "text.itsours.commands.rent.leave.confirm": "<red>Are you sure you want to stop renting '${claim_full_name}'? Your remaining ${rent_remaining} will not be refunded. <dark_red><bold><run_cmd:'/claim rent leave ${claim_full_name} confirm'><hover:'<italic>Click to confirm!'>[I'M SURE!]</hover></run_cmd></bold>",
   "text.itsours.commands.rent.collect": "<green>Collected <gold>${total}</gold> of rent",
   "text.itsours.commands.rent.list": "<white><bold>Rentable subzones (${count}):",
   "text.itsours.commands.rent.list.empty": "<red>No subzones are for rent",

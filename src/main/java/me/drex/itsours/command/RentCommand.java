@@ -82,9 +82,11 @@ public class RentCommand extends AbstractCommand {
             ).executes(ctx -> executePay(ctx.getSource(), getClaim(ctx.getSource()), 1))
         ).then(
             literal("leave").then(
-                rentableClaim()
-                    .executes(ctx -> executeLeave(ctx.getSource(), ClaimArgument.getClaim(ctx)))
-            ).executes(ctx -> executeLeave(ctx.getSource(), getClaim(ctx.getSource())))
+                rentableClaim().then(
+                    literal("confirm")
+                        .executes(ctx -> executeLeave(ctx.getSource(), ClaimArgument.getClaim(ctx), true))
+                ).executes(ctx -> executeLeave(ctx.getSource(), ClaimArgument.getClaim(ctx), false))
+            ).executes(ctx -> executeLeave(ctx.getSource(), getClaim(ctx.getSource()), false))
         ).then(
             literal("trust").then(
                 rentableClaim().then(
@@ -200,10 +202,14 @@ public class RentCommand extends AbstractCommand {
         return 1;
     }
 
-    private int executeLeave(CommandSourceStack src, AbstractClaim claim) throws CommandSyntaxException {
+    private int executeLeave(CommandSourceStack src, AbstractClaim claim, boolean confirmed) throws CommandSyntaxException {
         Rent rent = RentManager.getRent(src, claim);
         UUID uuid = src.getPlayerOrException().getUUID();
         if (!rent.isTenant(uuid)) throw NOT_TENANT.create(src);
+        if (!confirmed) {
+            src.sendSuccess(() -> localized("text.itsours.commands.rent.leave.confirm", PlaceholderUtil.mergePlaceholderMaps(claim.placeholders(src.getServer()), rent.placeholders(src.getServer())), src), false);
+            return 1;
+        }
         RentManager.endLease((Subzone) claim);
         src.sendSuccess(() -> localized("text.itsours.commands.rent.leave", claim.placeholders(src.getServer()), src), false);
         return 1;
