@@ -1,6 +1,5 @@
 package me.drex.itsours.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -18,10 +17,13 @@ import me.drex.itsours.user.ClaimSelectingPlayer;
 import me.drex.itsours.user.ClaimTrackingPlayer;
 import me.drex.itsours.util.ClaimBox;
 import me.drex.itsours.util.Constants;
+import net.fabricmc.fabric.api.permission.v1.PermissionNode;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.Comparator;
 import java.util.Map;
@@ -38,7 +40,7 @@ public class CreateCommand extends AbstractCommand {
     public static final DynamicCommandExceptionType LIMIT = new DynamicCommandExceptionType(name -> localized("text.itsours.commands.create.limit", Map.of("input", Component.literal(name.toString()))));
     public static final CreateCommand INSTANCE = new CreateCommand();
     public static final String LITERAL = "create";
-    private static final int MAX_CHECK = 100;
+    public static final PermissionNode<Integer> MAX_CLAIMS = PermissionNode.ofInteger(ItsOurs.id("max_claims"));
 
     private CreateCommand() {
         super(LITERAL);
@@ -47,13 +49,13 @@ public class CreateCommand extends AbstractCommand {
     @Override
     protected void register(LiteralArgumentBuilder<CommandSourceStack> literal) {
         literal.then(
-            argument("name", StringArgumentType.word())
-                .executes(ctx -> executeCreate(ctx.getSource(), StringArgumentType.getString(ctx, "name")))
+            argument("name", StringArgument.word())
+                .executes(ctx -> executeCreate(ctx.getSource(), StringArgument.getString(ctx, "name")))
                 .then(
                     argument("from", BlockPosArgument.blockPos()).then(
                         argument("to", BlockPosArgument.blockPos()).executes(ctx -> executeCreate(
                             ctx.getSource(),
-                            StringArgumentType.getString(ctx, "name"),
+                            StringArgument.getString(ctx, "name"),
                             ClaimBox.create(BlockPosArgument.getBlockPos(ctx, "from"), BlockPosArgument.getBlockPos(ctx, "to")))
                         )
                     )
@@ -63,14 +65,10 @@ public class CreateCommand extends AbstractCommand {
 
     private int executeCreate(CommandSourceStack src, String claimName, ClaimBox claimBox) throws CommandSyntaxException {
         int limit = Constants.DEFAULT_CLAIM_COUNT;
-        if (ItsOurs.checkPermission(src, "itsours.max.bypass", 2)) {
+        if (src.checkPermission(ItsOurs.id("max_claims/bypass"), PermissionLevel.GAMEMASTERS)) {
             limit = Integer.MAX_VALUE;
         } else {
-            for (int i = 0; i < MAX_CHECK; i++) {
-                if (ItsOurs.checkPermission(src, "itsours." + ("max." + i), 2)) {
-                    limit = Math.max(limit, i);
-                }
-            }
+            limit = src.checkPermission(MAX_CLAIMS, limit);
         }
 
         ServerPlayer player = src.getPlayer();

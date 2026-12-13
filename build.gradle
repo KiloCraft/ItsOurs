@@ -1,6 +1,6 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT'
-    id "me.modmuss50.mod-publish-plugin" version "1.1.0"
+    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
+    id "me.modmuss50.mod-publish-plugin" version "2.2.1"
     id 'maven-publish'
 }
 
@@ -25,7 +25,6 @@ dependencies {
     implementation("net.fabricmc.fabric-api:fabric-api:${project.fabric_version}")
 
     // Mod dependencies
-    include implementation("me.lucko:fabric-permissions-api:${project.permission_version}")
     include implementation("eu.pb4:sgui:${project.sgui_version}")
     include implementation("eu.pb4:common-protection-api:${project.common_protection_api_version}")
     include implementation("eu.pb4:placeholder-api:${project.placeholder_api_version}")

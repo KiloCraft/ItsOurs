@@ -3,7 +3,9 @@ package me.drex.itsours.command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import me.drex.itsours.ItsOurs;
 import me.drex.itsours.user.PlayerData;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.permissions.PermissionLevel;
 
 public class IgnoreCommand extends ToggleCommand {
 
@@ -15,7 +17,7 @@ public class IgnoreCommand extends ToggleCommand {
 
     @Override
     protected void register(LiteralArgumentBuilder<CommandSourceStack> literal) {
-        super.register(literal.requires(src -> ItsOurs.checkPermission(src, "itsours.ignore", 2)));
+        super.register(literal.requires(PermissionPredicates.require(ItsOurs.id("ignore"), PermissionLevel.GAMEMASTERS)));
     }
 
 }

@@ -6,8 +6,10 @@ import me.drex.itsours.ItsOurs;
 import me.drex.itsours.claim.AbstractClaim;
 import me.drex.itsours.command.argument.ClaimArgument;
 import me.drex.itsours.util.PlaceholderUtil;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.commands.CommandSourceStack;
 
@@ -31,7 +33,7 @@ public class SetOwnerCommand extends AbstractCommand {
                 argument("owner", GameProfileArgument.gameProfile())
                     .executes(ctx -> execute(ctx.getSource(), ClaimArgument.getClaim(ctx), GameProfileArgument.getGameProfiles(ctx, "owner")))
             )
-        ).requires(src -> ItsOurs.checkPermission(src, "itsours.setowner", 2));
+        ).requires(PermissionPredicates.require(ItsOurs.id("setowner"), PermissionLevel.GAMEMASTERS));
     }
 
     private int execute(CommandSourceStack src, AbstractClaim claim, Collection<NameAndId> targets) throws CommandSyntaxException {

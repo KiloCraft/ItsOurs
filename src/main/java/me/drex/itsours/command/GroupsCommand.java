@@ -1,6 +1,5 @@
 package me.drex.itsours.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -18,8 +17,10 @@ import me.drex.itsours.command.argument.FlagArgument;
 import me.drex.itsours.gui.players.GroupManagerGui;
 import me.drex.itsours.gui.GuiContext;
 import me.drex.itsours.util.PlaceholderUtil;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.MutableComponent;
@@ -38,10 +39,10 @@ public class GroupsCommand extends AbstractCommand {
 
     public static final CommandSyntaxException ALREADY_EXISTS = new SimpleCommandExceptionType(localized("text.itsours.commands.groups.create.alreadyExists")).create();
     public static final DynamicCommandExceptionType DOESNT_EXIST = new DynamicCommandExceptionType((groupId) -> localized("text.itsours.commands.groups.doesntExist", Map.of("group_id", Component.literal(groupId.toString()))));
-    public static final SuggestionProvider<CommandSourceStack> GROUP_ARGUMENT = (context, builder) -> {
+    public static final SuggestionProvider<CommandSourceStack> GROUP_ARGUMENT = SuggestionProviders.serverOnly((server,context, builder) -> {
         AbstractClaim claim = ClaimArgument.getClaim(context);
-        return SharedSuggestionProvider.suggest(claim.getGroupManager().getGroupIds(), builder);
-    };
+        return SuggestionContext.suggest(claim.getGroupManager().getGroupIds(), builder);
+    });
 
     public GroupsCommand() {
         super("groups");
@@ -55,24 +56,24 @@ public class GroupsCommand extends AbstractCommand {
                     .then(
                         literal("create")
                             .then(
-                                argument("group", StringArgumentType.word())
-                                    .executes(ctx -> createGroup(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgumentType.getString(ctx, "group")))
+                                argument("group", StringArgument.word())
+                                    .executes(ctx -> createGroup(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgument.getString(ctx, "group")))
                             )
                     )
                     .then(
                         literal("delete")
                             .then(
-                                argument("group", StringArgumentType.word()).suggests(GROUP_ARGUMENT)
-                                    .executes(ctx -> deleteGroup(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgumentType.getString(ctx, "group")))
+                                argument("group", StringArgument.word()).suggests(GROUP_ARGUMENT)
+                                    .executes(ctx -> deleteGroup(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgument.getString(ctx, "group")))
                             )
                     ).then(
                         literal("flags").then(
-                            argument("group", StringArgumentType.word()).suggests(GROUP_ARGUMENT)
+                            argument("group", StringArgument.word()).suggests(GROUP_ARGUMENT)
                                 .then(
                                     FlagArgument.playerFlag().then(
                                         FlagArgument.value()
-                                            .executes(ctx -> setGroupFlags(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgumentType.getString(ctx, "group"), FlagArgument.getPlayerFlag(ctx), FlagArgument.getValue(ctx)))
-                                    ).executes(ctx -> checkGroupFlags(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgumentType.getString(ctx, "group"), FlagArgument.getPlayerFlag(ctx)))
+                                            .executes(ctx -> setGroupFlags(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgument.getString(ctx, "group"), FlagArgument.getPlayerFlag(ctx), FlagArgument.getValue(ctx)))
+                                    ).executes(ctx -> checkGroupFlags(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgument.getString(ctx, "group"), FlagArgument.getPlayerFlag(ctx)))
                                 )
                         )
                     )
@@ -81,14 +82,14 @@ public class GroupsCommand extends AbstractCommand {
                             .executes(ctx -> listGroups(ctx.getSource(), ClaimArgument.getClaim(ctx)))
                     ).then(
                         literal("join").then(
-                            argument("group", StringArgumentType.word()).suggests(GROUP_ARGUMENT).then(
-                                argument("targets", GameProfileArgument.gameProfile()).executes(ctx -> joinGroup(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgumentType.getString(ctx, "group"), GameProfileArgument.getGameProfiles(ctx, "targets")))
+                            argument("group", StringArgument.word()).suggests(GROUP_ARGUMENT).then(
+                                argument("targets", GameProfileArgument.gameProfile()).executes(ctx -> joinGroup(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgument.getString(ctx, "group"), GameProfileArgument.getGameProfiles(ctx, "targets")))
                             )
                         )
                     ).then(
                         literal("leave").then(
-                            argument("group", StringArgumentType.word()).suggests(GROUP_ARGUMENT).then(
-                                argument("targets", GameProfileArgument.gameProfile()).executes(ctx -> leaveGroup(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgumentType.getString(ctx, "group"), GameProfileArgument.getGameProfiles(ctx, "targets")))
+                            argument("group", StringArgument.word()).suggests(GROUP_ARGUMENT).then(
+                                argument("targets", GameProfileArgument.gameProfile()).executes(ctx -> leaveGroup(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgument.getString(ctx, "group"), GameProfileArgument.getGameProfiles(ctx, "targets")))
                             )
                         )
                     ).executes(context -> {

@@ -108,7 +108,7 @@ public abstract class PageGui<T> extends BaseGui {
     }
 
     public void updatePage(int pageIndex) {
-        this.pageIndex = Mth.clamp(pageIndex, 0, maxPageIndex());
+        this.pageIndex = Math.clamp(pageIndex, 0, maxPageIndex());
         click();
         rebuild();
     }

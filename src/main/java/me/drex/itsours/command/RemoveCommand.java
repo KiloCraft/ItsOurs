@@ -13,6 +13,7 @@ import me.drex.itsours.user.ClaimTrackingPlayer;
 import me.drex.itsours.user.PlayerData;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 
 import static me.drex.itsours.util.LocalizedMessage.localized;
 import static net.minecraft.commands.Commands.literal;
@@ -61,7 +62,7 @@ public class RemoveCommand extends AbstractCommand {
     }
 
     public int executeRemove(CommandSourceStack src, AbstractClaim claim) throws CommandSyntaxException {
-        if (claim.getOwner().equals(src.getEntityOrException().getUUID()) || ItsOurs.checkPermission(src, "itsours.remove", 2)) {
+        if (claim.getOwner().equals(src.getEntityOrException().getUUID()) || src.checkPermission(ItsOurs.id("remove"), PermissionLevel.GAMEMASTERS)) {
             src.sendSuccess(() -> localized("text.itsours.commands.remove", claim.placeholders(src.getServer())), false);
             return 1;
         } else {
@@ -70,7 +71,7 @@ public class RemoveCommand extends AbstractCommand {
     }
 
     public int executeRemoveConfirmed(CommandSourceStack src, AbstractClaim claim) throws CommandSyntaxException {
-        if (claim.getOwner().equals(src.getEntityOrException().getUUID()) || ItsOurs.checkPermission(src, "itsours.remove", 2)) {
+        if (claim.getOwner().equals(src.getEntityOrException().getUUID()) || src.checkPermission(ItsOurs.id("remove"), PermissionLevel.GAMEMASTERS)) {
             removeClaim(src, claim);
             src.sendSuccess(() -> localized("text.itsours.commands.remove.success", claim.placeholders(src.getServer())), false);
             return 1;

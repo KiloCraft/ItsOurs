@@ -7,8 +7,10 @@ import me.drex.itsours.claim.AbstractClaim;
 import me.drex.itsours.claim.flags.Flags;
 import me.drex.itsours.claim.list.ClaimList;
 import me.drex.itsours.user.PlayerData;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.level.Level;
 
 import java.util.Optional;
@@ -23,7 +25,7 @@ public class FlyCommand extends ToggleCommand {
 
     @Override
     protected void register(LiteralArgumentBuilder<CommandSourceStack> literal) {
-        super.register(literal.requires(src -> ItsOurs.checkPermission(src, "itsours.fly", 2)));
+        super.register(literal.requires(PermissionPredicates.require(ItsOurs.id("fly"), PermissionLevel.GAMEMASTERS)));
     }
 
     @Override

@@ -7,6 +7,7 @@ import me.drex.itsours.claim.flags.node.ChildNode;
 import me.drex.itsours.claim.flags.node.RootNode;
 import me.drex.itsours.claim.flags.util.FlagBuilderUtil;
 import me.drex.itsours.claim.flags.util.Modify;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Items;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -101,7 +102,7 @@ public class Flags {
     public static final AbstractChildNode MOB_SPAWN = literal("mob_spawn")
         .description("mob_spawn")
         .icon(Items.ZOMBIE_SPAWN_EGG)
-        .predicate(changeContext -> ItsOurs.checkPermission(changeContext.source(), "itsours.setting.mob_spawn", 2))
+        .predicate(changeContext -> changeContext.source().checkPermission(ItsOurs.id("setting/mob_spawn"), PermissionLevel.GAMEMASTERS))
         .build();
 
     public static void register() {

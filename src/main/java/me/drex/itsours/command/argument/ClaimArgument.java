@@ -1,6 +1,5 @@
 package me.drex.itsours.command.argument;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -11,10 +10,12 @@ import me.drex.itsours.claim.AbstractClaim;
 import me.drex.itsours.claim.Claim;
 import me.drex.itsours.claim.list.ClaimList;
 import me.drex.itsours.claim.Subzone;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
 
 import java.util.*;
 
@@ -26,28 +27,27 @@ public class ClaimArgument {
     public static final CommandSyntaxException INVALID_NAME = new SimpleCommandExceptionType(localized("text.itsours.argument.claim.invalidName")).create();
     public static final CommandSyntaxException NAME_TAKEN = new SimpleCommandExceptionType(localized("text.itsours.argument.claim.duplicate")).create();
     public static final DynamicCommandExceptionType UNKNOWN_CLAIM = new DynamicCommandExceptionType(name -> localized("text.itsours.argument.claim.notFound", Map.of("input", Component.literal(name.toString()))));
-    public static final SuggestionProvider<CommandSourceStack> ALL_CLAIMS_PROVIDER = (source, builder) -> {
+    public static final SuggestionProvider<CommandSourceStack> ALL_CLAIMS_PROVIDER = SuggestionProviders.serverOnly((server,source, builder) -> {
         final List<String> result = new ArrayList<>();
         for (AbstractClaim claim : ClaimList.getClaims().stream().filter(claim -> claim instanceof Claim).toList()) {
             result.add(claim.getFullName());
             addSubzones(claim, builder.getRemaining(), result);
         }
-        return SharedSuggestionProvider.suggest(result, builder);
-    };
-    public static final SuggestionProvider<CommandSourceStack> OWN_CLAIMS_PROVIDER = (source, builder) -> {
+        return SuggestionContext.suggest(result, builder);
+    });
+    public static final SuggestionProvider<CommandSourceStack> OWN_CLAIMS_PROVIDER = SuggestionProviders.serverOnly((server, context, builder) -> {
         final List<String> result = new ArrayList<>();
-        ServerPlayer player = source.getSource().getPlayer();
-        ClaimList.getClaimAt(player)
+        Entity entity = context.getSource().entity();
+        if (entity == null) return SuggestionContext.suggest(result, builder);
+        ClaimList.getClaimAt(entity)
             .ifPresent(claim -> result.add(claim.getFullName()));
-        UUID uuid = player.getUUID();
-        if (uuid != null) {
-            for (Claim claim : ClaimList.getClaimsFrom(uuid)) {
-                result.add(claim.getFullName());
-                addSubzones(claim, builder.getRemaining(), result);
-            }
+        UUID uuid = entity.getUUID();
+        for (Claim claim : ClaimList.getClaimsFrom(uuid)) {
+            result.add(claim.getFullName());
+            addSubzones(claim, builder.getRemaining(), result);
         }
-        return SharedSuggestionProvider.suggest(result, builder);
-    };
+        return SuggestionContext.suggest(result, builder);
+    });
     private static final String DEFAULT_NAME = "claim";
 
     public static RequiredArgumentBuilder<CommandSourceStack, String> ownClaims() {
@@ -59,19 +59,19 @@ public class ClaimArgument {
     }
 
     public static RequiredArgumentBuilder<CommandSourceStack, String> allClaims(String name) {
-        return argument(name, StringArgumentType.word()).suggests(ALL_CLAIMS_PROVIDER);
+        return argument(name, StringArgument.word()).suggests(ALL_CLAIMS_PROVIDER);
     }
 
     public static RequiredArgumentBuilder<CommandSourceStack, String> ownClaims(String name) {
-        return argument(name, StringArgumentType.word()).suggests(OWN_CLAIMS_PROVIDER);
+        return argument(name, StringArgument.word()).suggests(OWN_CLAIMS_PROVIDER);
     }
 
-    public static AbstractClaim getClaim(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    public static AbstractClaim getClaim(CommandContext<?> ctx) throws CommandSyntaxException {
         return getClaim(ctx, DEFAULT_NAME);
     }
 
-    public static AbstractClaim getClaim(CommandContext<CommandSourceStack> ctx, String name) throws CommandSyntaxException {
-        String string = StringArgumentType.getString(ctx, name);
+    public static AbstractClaim getClaim(CommandContext<?> ctx, String name) throws CommandSyntaxException {
+        String string = StringArgument.getString(ctx, name);
         Optional<? extends AbstractClaim> optional = ClaimList.getClaim(string);
         return optional.orElseThrow(() -> UNKNOWN_CLAIM.create(string));
     }

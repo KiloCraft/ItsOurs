@@ -1,6 +1,5 @@
 package me.drex.itsours.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import me.drex.itsours.ItsOurs;
@@ -8,7 +7,9 @@ import me.drex.itsours.claim.AbstractClaim;
 import me.drex.itsours.command.argument.ClaimArgument;
 import me.drex.itsours.util.PlaceholderUtil;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.Map;
 
@@ -30,14 +31,14 @@ public class RenameCommand extends AbstractCommand {
             .then(
                 ClaimArgument.ownClaims()
                     .then(
-                        argument("newName", StringArgumentType.string())
-                            .executes(ctx -> executeRename(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgumentType.getString(ctx, "newName")))
+                        argument("newName", StringArgument.string())
+                            .executes(ctx -> executeRename(ctx.getSource(), ClaimArgument.getClaim(ctx), StringArgument.getString(ctx, "newName")))
                     )
             );
     }
 
     public int executeRename(CommandSourceStack src, AbstractClaim claim, String newName) throws CommandSyntaxException {
-        if (claim.getOwner().equals(src.getEntityOrException().getUUID()) || ItsOurs.checkPermission(src, "itsours.rename", 2)) {
+        if (claim.getOwner().equals(src.getEntityOrException().getUUID()) || src.checkPermission(ItsOurs.id("rename"), PermissionLevel.GAMEMASTERS)) {
             if (isNameInvalid(newName)) throw ClaimArgument.INVALID_NAME;
             if (!claim.canRename(newName)) throw ClaimArgument.NAME_TAKEN;
             Map<String, Component> oldClaimPlaceholders = claim.placeholders(src.getServer(), "old_claim_");

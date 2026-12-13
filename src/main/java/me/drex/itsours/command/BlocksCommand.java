@@ -1,19 +1,18 @@
 package me.drex.itsours.command;
 
-import com.mojang.authlib.GameProfile;
-import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import eu.pb4.placeholders.api.PlaceholderContext;
 import me.drex.itsours.ItsOurs;
 import me.drex.itsours.data.DataManager;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.LongArgument;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -48,40 +47,40 @@ public class BlocksCommand extends AbstractCommand {
         literal.then(
                 literal("add").then(
                     argument("targets", GameProfileArgument.gameProfile()).then(
-                        argument("blocks", LongArgumentType.longArg(1))
-                            .executes(ctx -> addBlocks(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "targets"), LongArgumentType.getLong(ctx, "blocks")))
+                        argument("blocks", LongArgument.longArg(1))
+                            .executes(ctx -> addBlocks(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "targets"), LongArgument.getLong(ctx, "blocks")))
                     )
-                ).requires(src -> ItsOurs.checkPermission(src, "itsours.blocks.add", 2))
+                ).requires(PermissionPredicates.require(ItsOurs.id("blocks/add"), PermissionLevel.GAMEMASTERS))
             ).then(
                 literal("remove").then(
                     argument("targets", GameProfileArgument.gameProfile()).then(
-                        argument("blocks", LongArgumentType.longArg(1))
-                            .executes(ctx -> addBlocks(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "targets"), -LongArgumentType.getLong(ctx, "blocks")))
+                        argument("blocks", LongArgument.longArg(1))
+                            .executes(ctx -> addBlocks(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "targets"), -LongArgument.getLong(ctx, "blocks")))
                     )
-                ).requires(src -> ItsOurs.checkPermission(src, "itsours.blocks.remove", 2))
+                ).requires(PermissionPredicates.require(ItsOurs.id("blocks/remove"), PermissionLevel.GAMEMASTERS))
             )
             .then(
                 literal("check").then(
                     argument("targets", GameProfileArgument.gameProfile())
                         .executes(ctx -> checkBlocks(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "targets")))
 
-                ).requires(src -> ItsOurs.checkPermission(src, "itsours.blocks.check", 2))
+                ).requires(PermissionPredicates.require(ItsOurs.id("blocks/check"), PermissionLevel.GAMEMASTERS))
             )
             .then(
                 literal("set").then(
                     argument("targets", GameProfileArgument.gameProfile()).then(
-                        argument("blocks", LongArgumentType.longArg(0))
-                            .executes(ctx -> setBlocks(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "targets"), LongArgumentType.getLong(ctx, "blocks")))
+                        argument("blocks", LongArgument.longArg(0))
+                            .executes(ctx -> setBlocks(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "targets"), LongArgument.getLong(ctx, "blocks")))
                     )
-                ).requires(src -> ItsOurs.checkPermission(src, "itsours.blocks.set", 2))
+                ).requires(PermissionPredicates.require(ItsOurs.id("blocks/set"), PermissionLevel.GAMEMASTERS))
             )
             .then(
                 literal("give").then(
                     argument("targets", GameProfileArgument.gameProfile()).then(
-                        argument("blocks", LongArgumentType.longArg(1))
-                            .executes(ctx -> giveBlocks(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "targets"), LongArgumentType.getLong(ctx, "blocks")))
+                        argument("blocks", LongArgument.longArg(1))
+                            .executes(ctx -> giveBlocks(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "targets"), LongArgument.getLong(ctx, "blocks")))
                     )
-                ).requires(src -> ItsOurs.checkPermission(src, "itsours.blocks.give", 2))
+                ).requires(PermissionPredicates.require(ItsOurs.id("blocks/give"), PermissionLevel.GAMEMASTERS))
             )
             .executes(ctx -> checkBlocks(ctx.getSource(), Collections.singleton(ctx.getSource().getPlayerOrException().nameAndId())));
     }

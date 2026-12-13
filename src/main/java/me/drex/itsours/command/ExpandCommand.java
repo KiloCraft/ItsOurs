@@ -1,6 +1,5 @@
 package me.drex.itsours.command;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import me.drex.itsours.claim.AbstractClaim;
@@ -12,6 +11,7 @@ import me.drex.itsours.claim.flags.util.Modify;
 import me.drex.itsours.data.DataManager;
 import me.drex.itsours.util.ClaimBox;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Direction;
@@ -40,8 +40,8 @@ public class ExpandCommand extends AbstractCommand {
     @Override
     protected void register(LiteralArgumentBuilder<CommandSourceStack> literal) {
         literal.then(
-            argument("distance", IntegerArgumentType.integer(1))
-                .executes(ctx -> execute(ctx.getSource(), getClaim(ctx.getSource()), IntegerArgumentType.getInteger(ctx, "distance")))
+            argument("distance", IntegerArgument.integer(1))
+                .executes(ctx -> execute(ctx.getSource(), getClaim(ctx.getSource()), IntegerArgument.getInteger(ctx, "distance")))
         );
     }
 

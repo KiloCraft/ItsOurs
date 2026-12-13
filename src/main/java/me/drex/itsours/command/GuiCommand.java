@@ -9,8 +9,10 @@ import me.drex.itsours.command.argument.ClaimArgument;
 import me.drex.itsours.gui.ClaimGui;
 import me.drex.itsours.gui.GuiContext;
 import me.drex.itsours.gui.claims.PlayerClaimListGui;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.commands.CommandSourceStack;
 
@@ -37,7 +39,7 @@ public class GuiCommand extends AbstractCommand {
                 literal("-player").then(
                     argument("target", GameProfileArgument.gameProfile())
                         .executes(ctx -> executeOpenGui(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "target")))
-                        .requires(src -> ItsOurs.checkPermission(src, "itsours.gui.others", 2))
+                        .requires(PermissionPredicates.require(ItsOurs.id("gui/others"), PermissionLevel.GAMEMASTERS))
                 )
             ).then(
                 ClaimArgument.ownClaims()

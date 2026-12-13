@@ -15,6 +15,7 @@ import me.drex.itsours.claim.util.ClaimMessages;
 import me.drex.itsours.data.DataManager;
 import me.drex.itsours.user.ClaimTrackingPlayer;
 import me.drex.itsours.util.ClaimBox;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.Relative;
@@ -150,7 +151,7 @@ public abstract class AbstractClaim {
     }
 
     public void onEnter(@Nullable AbstractClaim previousClaim, ServerPlayer player) {
-        boolean isAllowed = ItsOurs.checkPermission(player.createCommandSourceStack(), "itsours.fly", 2) &&
+        boolean isAllowed = player.checkPermission(ItsOurs.id("fly"), PermissionLevel.GAMEMASTERS) &&
             checkAction(player.getUUID(), Flags.CLAIM_FLY);
         updateFly(player, isAllowed);
 
