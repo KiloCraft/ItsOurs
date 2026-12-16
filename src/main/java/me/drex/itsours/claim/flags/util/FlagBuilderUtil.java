@@ -39,7 +39,7 @@ public class FlagBuilderUtil {
     public static final Map<EntityType<?>, ItemStack> ENTITY_PICK_BLOCK_STATE = new HashMap<>();
 
     public static final Predicate<Item> USE_ITEM_PREDICATE = item -> overrides(item.getClass(), Item.class, "use", Level.class, Player.class, InteractionHand.class) || item.components().has(DataComponents.FOOD);
-    public static final Predicate<Item> USE_ON_BLOCK_PREDICATE = item -> (overrides(item.getClass(), Item.class, "useOn", UseOnContext.class)) && !(item instanceof BlockItem);
+    public static final Predicate<Item> USE_ON_BLOCK_PREDICATE = item -> (overrides(item.getClass(), Item.class, "useOn", UseOnContext.class) || item.components().has(DataComponents.BLOCK_TRANSFORMER)) && !(item instanceof BlockItem);
     public static final Predicate<Block> INTERACT_BLOCK_PREDICATE = block -> {
         boolean onUseWithItem = overrides(block.getClass(), Block.class, "useItemOn", ItemStack.class, BlockState.class, Level.class, BlockPos.class, Player.class, InteractionHand.class, BlockHitResult.class);
         boolean onUse = overrides(block.getClass(), Block.class, "useWithoutItem", BlockState.class, Level.class, BlockPos.class, Player.class, BlockHitResult.class);
