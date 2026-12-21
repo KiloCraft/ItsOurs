@@ -2,10 +2,14 @@ package me.drex.itsours.claim;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import me.drex.itsours.claim.flags.Flag;
+import me.drex.itsours.claim.flags.context.DefaultContext;
 import me.drex.itsours.claim.flags.holder.FlagData;
 import me.drex.itsours.claim.groups.ClaimGroupManager;
 import me.drex.itsours.claim.list.ClaimList;
+import me.drex.itsours.claim.flags.visitor.FlagVisitor;
 import me.drex.itsours.claim.util.ClaimMessages;
+import me.drex.itsours.data.DataManager;
 import me.drex.itsours.user.ClaimTrackingPlayer;
 import me.drex.itsours.util.ClaimBox;
 import net.minecraft.resources.ResourceKey;
@@ -14,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -74,6 +79,12 @@ public class Claim extends AbstractClaim {
         ClaimList.removeClaim(this);
         this.owner = owner;
         ClaimList.addClaim(this);
+    }
+
+    @Override
+    public void visit(@Nullable UUID uuid, Flag flag, FlagVisitor visitor) {
+        DataManager.defaultSettings().visit(this, flag, DefaultContext.INSTANCE, visitor);
+        super.visit(uuid, flag, visitor);
     }
 
     @Override

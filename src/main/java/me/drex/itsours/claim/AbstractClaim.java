@@ -220,7 +220,6 @@ public abstract class AbstractClaim {
     }
 
     public void visit(@Nullable UUID uuid, Flag flag, FlagVisitor visitor) {
-        DataManager.defaultSettings().visit(this, flag, DefaultContext.INSTANCE, visitor);
         flags.visit(this, flag, GlobalContext.INSTANCE, visitor);
         if (uuid != null) {
             if (Objects.equals(uuid, getOwner())) visitor.visit(this, flag, OwnerContext.INSTANCE, Value.ALLOW);
